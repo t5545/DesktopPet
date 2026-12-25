@@ -13,8 +13,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Extract project bundle
-        run: unzip -o desktop-pet-bundle.zip -d extracted
+      - name: Decode and extract project bundle
+        run: |
+          base64 -d desktop-pet-bundle.b64.txt > desktop-pet-bundle.zip
+          unzip -o desktop-pet-bundle.zip -d extracted
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -41,9 +43,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Extract project bundle
+      - name: Decode and extract project bundle
         shell: pwsh
-        run: Expand-Archive -Force desktop-pet-bundle.zip -DestinationPath extracted
+        run: |
+          [IO.File]::WriteAllBytes("$PWD\desktop-pet-bundle.zip", [Convert]::FromBase64String((Get-Content -Raw desktop-pet-bundle.b64.txt).Trim()))
+          Expand-Archive -Force desktop-pet-bundle.zip -DestinationPath extracted
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
